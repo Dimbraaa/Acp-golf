@@ -216,11 +216,11 @@ const COURSES = [
 ];
 const courseById = (id) => COURSES.find((c) => c.id === id);
 
-/* ---------- Formule 4-2-0 (3 joueurs) / 6-4-2-0 (4 joueurs) ---------- */
+/* ---------- Formule 4-2-0 (3 ou 4 joueurs ; barème 6-4-2-0 à 4) ---------- */
 const PICKED = 'x'; // balle ramassée
 const fmtOf = (g) => g.fmt || 'acp';
 const placePoints = (n) => (n === 4 ? [6, 4, 2, 0] : [4, 2, 0]);
-const fmt420Name = (n) => (n === 4 ? '6-4-2-0' : '4-2-0 (la Chouette)');
+const fmt420Name = () => '4-2-0';
 // Coups reçus sur un trou : partie entière de H / 18, plus 1 si SI ≤ (H modulo 18)
 function strokesReceived(H, si) {
   H = Math.max(0, Math.floor(+H || 0));
@@ -443,7 +443,7 @@ function viewHome() {
     <p><b>Ready golf</b> : chacun joue quand il est prêt, mais pour l'Approche et le Putt, c'est le joueur le plus loin du trou avant son coup qui remporte le point s'il réussit.</p>
     <p>Un joueur peut rafler les 3 points d'un trou. Total des points à la fin.</p></details>
     <details class="rules"><summary>4-2-0 (3 ou 4 joueurs)</summary>
-    <p>3 joueurs (la Chouette) : 4 / 2 / 0 points selon le classement sur le trou (score le plus bas = meilleur). 4 joueurs (6-4-2-0) : 6 / 4 / 2 / 0.</p>
+    <p>3 joueurs : 4 / 2 / 0 points selon le classement sur le trou (score le plus bas = meilleur). 4 joueurs : 6 / 4 / 2 / 0.</p>
     <ul><li><b>Égalité</b> : les joueurs à égalité se partagent les points de leurs places (ex. à 3 : 3 / 3 / 0, 4 / 1 / 1, 2 / 2 / 2).</li>
     <li><b>Balle ramassée</b> (✕) : classé dernier sur le trou.</li>
     <li><b>Net</b> : chaque joueur reçoit des coups selon son handicap de jeu et le handicap du trou.</li>
@@ -491,7 +491,7 @@ function viewSetup() {
     <div class="seg"><button class="${f.fmt === 'acp' ? 'on' : ''}" data-act="setFmt" data-v="acp">Approche Chip Putt</button>
     <button class="${is420 ? 'on' : ''}" data-act="setFmt" data-v="420">4-2-0</button>
     <button class="${f.fmt === 'wolf' ? 'on' : ''}" data-act="setFmt" data-v="wolf">Wolf</button></div>
-    ${is420 ? `<div class="muted small" style="margin-top:8px">3 joueurs : 4-2-0 (la Chouette) · 4 joueurs : 6-4-2-0</div>` : ''}
+    ${is420 ? `<div class="muted small" style="margin-top:8px">Points par trou : 4 / 2 / 0 à 3 joueurs<br>6 / 4 / 2 / 0 à 4 joueurs</div>` : ''}
     ${f.fmt === 'wolf' ? `<div class="muted small" style="margin-top:8px">4 joueurs · sur chaque trou, le Loup joue avec un partenaire ou seul contre les 3 autres</div>` : ''}</div>`;
   h += `<div class="card"><label class="field">Joueurs (${playersHint[f.fmt]})${net ? '<span class="muted small" style="float:right;font-weight:600">Handicap de jeu</span>' : ''}</label>`;
   if (f.fmt === 'wolf') h += `<div class="muted small" style="margin:-2px 0 8px">L'ordre des joueurs fixe la rotation du Loup.</div>`;
@@ -1062,7 +1062,7 @@ function drawCard(g) {
   // Bandeau
   x.fillStyle = '#1F4D3A'; x.fillRect(0, 0, W, bandH);
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = `800 58px ${F}`; x.fillText(scored ? fmtLabel(g).replace(' (la Chouette)', ' · la Chouette') : 'Approche · Chip · Putt', W / 2, 78);
+  x.font = `800 58px ${F}`; x.fillText(scored ? fmtLabel(g) : 'Approche · Chip · Putt', W / 2, 78);
   x.font = `500 32px ${F}`; x.fillStyle = 'rgba(255,255,255,.88)';
   x.fillText(fit((g.course ? g.course + ' · ' : '') + fmtDate(g.created, true), W - 2 * P), W / 2, 140);
   x.font = `600 26px ${F}`; x.fillStyle = 'rgba(255,255,255,.7)';
