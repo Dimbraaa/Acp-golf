@@ -175,6 +175,12 @@
   .hero .tagline { font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; }
   .winner { border-bottom: 5px solid var(--gold); }
 
+  .updbar { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 60px); z-index: 55; max-width: 536px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px; background: var(--green); color: #fff; border-radius: 14px; padding: 8px 8px 8px 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); font-weight: 600; font-size: 15px; }
+  .updbar span { flex: 1; }
+  .updbar .upd-go { background: var(--gold); color: #18211D; border: none; border-radius: 10px; font-weight: 800; font-size: 15px; padding: 10px 12px; }
+  .updbar .upd-x { background: none; border: none; color: #fff; opacity: .8; font-size: 18px; padding: 8px; }
   .toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 66px); z-index: 60; background: #18211D; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 15px; }
 </style>
 </head>
@@ -321,6 +327,8 @@ function fmtLabel(g) {
 }
 
 let S = load();
+// Version de l'app = nom du cache du service worker actif (ex. acp-v9), affichée en bas de l'accueil.
+let APP_VER = '';
 
 function blank() {
   return { games: [], last: { players: ['', ''], course: '' }, ui: { screen: 'home' } };
@@ -469,6 +477,7 @@ function viewHome() {
     });
     h += '</div>';
   }
+  if (APP_VER) h += `<p class="muted small" style="text-align:center;margin-top:20px">Version ${esc(APP_VER.replace('acp-', ''))}</p>`;
   h += '</main>';
   return h;
 }
@@ -1203,8 +1212,41 @@ render();
   setTimeout(hide, 1800);
   sp.addEventListener('click', hide);
 })();
+/* ---------- Mises à jour ---------- */
+function askVersion() {
+  const c = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!c || !window.MessageChannel) return;
+  const ch = new MessageChannel();
+  ch.port1.onmessage = (e) => { APP_VER = String(e.data || ''); if (S.ui.screen === 'home') render(); };
+  c.postMessage('version', [ch.port2]);
+}
+// Bandeau « Nouvelle version disponible » : le rechargement se fait seulement quand l'utilisateur le décide
+// (la partie en cours est enregistrée à chaque saisie, elle est conservée).
+function showUpdateBar() {
+  if (document.getElementById('updbar')) return;
+  const d = document.createElement('div');
+  d.id = 'updbar'; d.className = 'updbar'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span>Nouvelle version disponible</span><button class="upd-go" id="updGo">Mettre à jour</button><button class="upd-x" id="updX" aria-label="Plus tard">✕</button>';
+  document.body.appendChild(d);
+  d.querySelector('#updGo').onclick = () => location.reload();
+  d.querySelector('#updX').onclick = () => d.remove();
+}
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // Pas de contrôleur au premier lancement : on n'affiche le bandeau que pour une vraie mise à jour.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    askVersion();
+    if (hadController) showUpdateBar();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      // Vérifie s'il existe une nouvelle version à chaque retour sur l'app (iOS la garde souvent en veille) et toutes les 30 min.
+      const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+    askVersion();
+  });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
