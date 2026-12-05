@@ -93,7 +93,7 @@
   table.s420 td.wt { background: #FBF1DC; }
   table.sc tr.cur td.wt { background: #F5E2B8; }
   .seg button { line-height: 1.1; padding: 0 4px; }
-  /* Wolf */
+  /* Le Loup */
   .wolfres { border-radius: 12px; padding: 10px 12px; margin: -4px 0 12px; font-weight: 700; font-size: 15px; text-align: center; background: var(--green-soft); color: var(--green); }
   .wolfres.none { background: #FBF1DC; color: #7A5310; }
   .wolfres.tie { background: #EFECE4; color: var(--muted); }
@@ -255,7 +255,7 @@ function displayScores(cum) {
   const min = Math.min(...cum);
   return cum.map((v) => v - min);
 }
-/* ---------- Formule Wolf (4 joueurs, règles par défaut) ---------- */
+/* ---------- Formule Le Loup (4 joueurs, règles par défaut) ---------- */
 // Trous joués en rotation : 16 sur 18, 8 sur 9. Ensuite, le Loup est le dernier au classement.
 const wolfRotation = (g) => g.holes.length - (g.holes.length % 4);
 // Loup du trou d'indice idx : figé à la validation (hole.wolf), sinon rotation ou dernier au classement
@@ -309,14 +309,14 @@ function totalsWolf(g, holes) {
   t.forEach((x) => { x.pts = x.cum; });
   return t;
 }
-// Points d'un trou joué, pour les formules avec scores (4-2-0 ou Wolf)
+// Points d'un trou joué, pour les formules avec scores (4-2-0 ou Le Loup)
 const scoredHolePoints = (g, ho, idx) => (fmtOf(g) === 'wolf' ? wolfResult(g, ho, wolfOf(g, idx, ho)).pts : holePoints(g, ho));
 
 const modeLabel = (g) => (g.mode === 'net' ? 'Net' : 'Brut');
 function fmtLabel(g) {
   const f = fmtOf(g);
   if (f === '420') return `${fmt420Name(g.players.length)} · ${modeLabel(g)}`;
-  if (f === 'wolf') return `Wolf · ${modeLabel(g)}`;
+  if (f === 'wolf') return `Le Loup · ${modeLabel(g)}`;
   return 'Approche Chip Putt';
 }
 
@@ -448,7 +448,7 @@ function viewHome() {
     <li><b>Balle ramassée</b> (✕) : classé dernier sur le trou.</li>
     <li><b>Net</b> : chaque joueur reçoit des coups selon son handicap de jeu et le handicap du trou.</li>
     <li><b>Score</b> : on retire à chacun le total du dernier, qui est donc toujours à 0.</li></ul></details>
-    <details class="rules"><summary>Wolf (4 joueurs)</summary>
+    <details class="rules"><summary>Le Loup (4 joueurs)</summary>
     <p>Sur chaque trou, un joueur est le <b>Loup</b> 🐺. Il tape son départ en premier, puis choisit un partenaire pour jouer à 2 contre 2, ou joue seul contre les 3 autres. Chaque camp compte son meilleur score sur le trou (le plus bas).</p>
     <ul><li><b>Qui est le Loup</b> : chacun son tour, dans l'ordre des joueurs. Sur les 2 derniers trous (le dernier sur 9 trous), c'est le dernier au classement.</li>
     <li><b>Partenaire</b> : après chaque départ, le Loup prend ce joueur ou le refuse tout de suite. Un joueur refusé ne peut plus être choisi. Si le Loup et son partenaire gagnent : 2 pts chacun. S'ils perdent : 3 pts pour chacun des 2 autres.</li>
@@ -483,14 +483,14 @@ function viewSetup() {
   if (f.courseId === undefined) f.courseId = COURSES[0].id;
   if (!f.mode) f.mode = 'brut';
   const is420 = f.fmt === '420';
-  const scored = f.fmt !== 'acp'; // formules avec saisie des scores (4-2-0, Wolf)
+  const scored = f.fmt !== 'acp'; // formules avec saisie des scores (4-2-0, Le Loup)
   const net = scored && f.mode === 'net';
   let h = header('<button class="hbtn" data-act="home">‹ Annuler</button>', 'Nouvelle partie', '');
   h += '<main>';
   h += `<div class="card"><label class="field">Formule</label>
     <div class="seg"><button class="${f.fmt === 'acp' ? 'on' : ''}" data-act="setFmt" data-v="acp">Approche Chip Putt</button>
     <button class="${is420 ? 'on' : ''}" data-act="setFmt" data-v="420">4-2-0</button>
-    <button class="${f.fmt === 'wolf' ? 'on' : ''}" data-act="setFmt" data-v="wolf">Wolf</button></div>
+    <button class="${f.fmt === 'wolf' ? 'on' : ''}" data-act="setFmt" data-v="wolf">Le Loup</button></div>
     ${is420 ? `<div class="muted small" style="margin-top:8px">Points par trou : 4 / 2 / 0 à 3 joueurs<br>6 / 4 / 2 / 0 à 4 joueurs</div>` : ''}
     ${f.fmt === 'wolf' ? `<div class="muted small" style="margin-top:8px">4 joueurs · sur chaque trou, le Loup joue avec un partenaire ou seul contre les 3 autres</div>` : ''}</div>`;
   h += `<div class="card"><label class="field">Joueurs (${playersHint[f.fmt]})${net ? '<span class="muted small" style="float:right;font-weight:600">Handicap de jeu</span>' : ''}</label>`;
@@ -662,7 +662,7 @@ function viewCard420(g) {
 
 const fmtSc = (v) => (v === Infinity ? '✕' : String(v));
 const ptsTxt = (v) => `${v} pt${v > 1 ? 's' : ''}`;
-// Phrase de résultat du trou (Wolf)
+// Phrase de résultat du trou (Le Loup)
 function wolfResultText(g, hole, w, R) {
   if (!R.res) return 'Choisissez un partenaire pour le Loup, ou Solitaire / Aveugle.';
   const duel = `${fmtSc(R.a)} contre ${fmtSc(R.b)}`;
@@ -894,7 +894,7 @@ const A = {
       };
     } else {
       if (f.fmt === '420' && names.length < 3) return fail('Le 4-2-0 se joue à 3 ou 4 joueurs.');
-      if (f.fmt === 'wolf' && names.length !== 4) return fail('Le Wolf se joue à 4 joueurs.');
+      if (f.fmt === 'wolf' && names.length !== 4) return fail('Le Loup se joue à 4 joueurs.');
       const course = courseById(f.courseId);
       const mode = course && f.mode === 'net' ? 'net' : 'brut';
       let hcp = names.map(() => 0);
@@ -910,7 +910,7 @@ const A = {
           const par = course ? course.holes[n - 1][0] : null;
           const si = course ? course.holes[n - 1][1] : null;
           const ho = { n, par, si, s: names.map(() => par || 4), done: false };
-          // Wolf : team = choix du Loup (partenaire, 'lone', 'blind'), wolf = Loup figé à la validation
+          // Le Loup : team = choix du Loup (partenaire, 'lone', 'blind'), wolf = Loup figé à la validation
           if (f.fmt === 'wolf') { ho.team = null; ho.wolf = null; }
           return ho;
         })
@@ -1044,7 +1044,7 @@ function drawCard(g) {
   const W = 1080, P = 56, n = g.players.length;
   const F = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
   const fm = fmtOf(g);
-  const scored = fm !== 'acp'; // formules avec scores (4-2-0, Wolf)
+  const scored = fm !== 'acp'; // formules avec scores (4-2-0, Le Loup)
   const isWolf = fm === 'wolf';
   const r = ranking(g);
   const t = anyTotals(g);
