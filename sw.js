@@ -1,7 +1,7 @@
 // Service worker : met l'app en cache pour un fonctionnement 100 % hors ligne.
 // Après chaque modification des fichiers, incrémenter CACHE (acp-v2, acp-v3…)
 // pour que les téléphones récupèrent la nouvelle version.
-const CACHE = 'acp-v8';
+const CACHE = 'acp-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,14 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' : on télécharge les fichiers depuis le serveur, sans passer par le cache HTTP du navigateur,
+  // pour ne pas enregistrer une ancienne version dans le nouveau cache.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+
+// Répond à l'app qui demande la version installée (affichée en bas de l'accueil)
+self.addEventListener('message', (e) => {
+  if (e.data === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage(CACHE);
 });
 
 self.addEventListener('activate', (e) => {
