@@ -316,7 +316,7 @@ const modeLabel = (g) => (g.mode === 'net' ? 'Net' : 'Brut');
 function fmtLabel(g) {
   const f = fmtOf(g);
   if (f === '420') return `${fmt420Name(g.players.length)} · ${modeLabel(g)}`;
-  if (f === 'wolf') return `Wolf · ${modeLabel(g)}`;
+  if (f === 'wolf') return `Le Loup · ${modeLabel(g)}`;
   return 'Approche Chip Putt';
 }
 
@@ -448,7 +448,7 @@ function viewHome() {
     <li><b>Balle ramassée</b> (✕) : classé dernier sur le trou.</li>
     <li><b>Net</b> : chaque joueur reçoit des coups selon son handicap de jeu et le handicap du trou.</li>
     <li><b>Score</b> : on retire à chacun le total du dernier, qui est donc toujours à 0.</li></ul></details>
-    <details class="rules"><summary>Wolf (4 joueurs)</summary>
+    <details class="rules"><summary>Le Loup (4 joueurs)</summary>
     <p>Sur chaque trou, un joueur est le <b>Loup</b> 🐺. Il tape son départ en premier, puis choisit un partenaire pour jouer à 2 contre 2, ou joue seul contre les 3 autres. Chaque camp compte son meilleur score sur le trou (le plus bas).</p>
     <ul><li><b>Qui est le Loup</b> : chacun son tour, dans l'ordre des joueurs. Sur les 2 derniers trous (le dernier sur 9 trous), c'est le dernier au classement.</li>
     <li><b>Partenaire</b> : après chaque départ, le Loup prend ce joueur ou le refuse tout de suite. Un joueur refusé ne peut plus être choisi. Si le Loup et son partenaire gagnent : 2 pts chacun. S'ils perdent : 3 pts pour chacun des 2 autres.</li>
@@ -490,7 +490,7 @@ function viewSetup() {
   h += `<div class="card"><label class="field">Formule</label>
     <div class="seg"><button class="${f.fmt === 'acp' ? 'on' : ''}" data-act="setFmt" data-v="acp">Approche Chip Putt</button>
     <button class="${is420 ? 'on' : ''}" data-act="setFmt" data-v="420">4-2-0</button>
-    <button class="${f.fmt === 'wolf' ? 'on' : ''}" data-act="setFmt" data-v="wolf">Wolf</button></div>
+    <button class="${f.fmt === 'wolf' ? 'on' : ''}" data-act="setFmt" data-v="wolf">Le Loup</button></div>
     ${is420 ? `<div class="muted small" style="margin-top:8px">Points par trou : 4 / 2 / 0 à 3 joueurs<br>6 / 4 / 2 / 0 à 4 joueurs</div>` : ''}
     ${f.fmt === 'wolf' ? `<div class="muted small" style="margin-top:8px">4 joueurs · sur chaque trou, le Loup joue avec un partenaire ou seul contre les 3 autres</div>` : ''}</div>`;
   h += `<div class="card"><label class="field">Joueurs (${playersHint[f.fmt]})${net ? '<span class="muted small" style="float:right;font-weight:600">Handicap de jeu</span>' : ''}</label>`;
@@ -894,7 +894,7 @@ const A = {
       };
     } else {
       if (f.fmt === '420' && names.length < 3) return fail('Le 4-2-0 se joue à 3 ou 4 joueurs.');
-      if (f.fmt === 'wolf' && names.length !== 4) return fail('Le Wolf se joue à 4 joueurs.');
+      if (f.fmt === 'wolf' && names.length !== 4) return fail('Le Loup se joue à 4 joueurs.');
       const course = courseById(f.courseId);
       const mode = course && f.mode === 'net' ? 'net' : 'brut';
       let hcp = names.map(() => 0);
